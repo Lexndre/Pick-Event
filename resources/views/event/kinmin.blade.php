@@ -47,9 +47,6 @@
         }
     </script>
 </head>
-
-@vite(['resources/js/progressiveDisplay.js', ''])
-
 <body class="bg-background font-display text-on-surface antialiased">
 <div class="relative flex min-h-screen w-full flex-col">
     <div class="flex-grow">
@@ -488,6 +485,19 @@
         confirmationModal.classList.add('hidden');
         confirmationModal.classList.remove('flex');
 
+        const link = document.createElement('a')
+        downloadPdfModal.appendChild(link)
+
+        if (genderSelect.value === 'Homme') {
+            link.href = 'https://wa.me/22589137924'
+        } else {
+            link.href = 'https://chat.whatsapp.com/KdM4pTPZV7JJ9Ws8fOosQk'
+        }
+
+        link.click()
+        downloadPdfModal.removeChild(link)
+
+
         //downloadPdf()
         registrationForm.reset();
     });
@@ -506,5 +516,43 @@
         link.click()
         downloadPdfModal.removeChild(link)
     }
+
+    (function progressiveDisplay() {
+        const finalText = "BIENTOT DISPONIBLE";
+        const chars = "ABCopqrstuvDEFGHI56789@#&JKLMNOPQRhijklSTUV34éWXYZabcdefgmnwxyz012èàç?!";
+        const duration = 5000; // 5 secondes
+        const revealInterval = duration / finalText.length; // Temps entre 2 lettres révélées
+        //const el = document.getElementById("texte");
+        const els = document.querySelectorAll(".texte");
+        Array.from(els).forEach(el => {
+            let revealedCount = 0;
+            function randomChar() {
+                return chars[Math.floor(Math.random() * chars.length)];
+            }
+            function render() {
+                let result = "";
+                for (let i = 0; i < finalText.length; i++) {
+                    if (i < revealedCount) {
+                        result += finalText[i]; // lettre révélée définitivement
+                    } else if (finalText[i] === " ") {
+                        result += " ";
+                    } else {
+                        result += randomChar(); // lettre encore aléatoire
+                    }
+                }
+                el.textContent = result;
+            }
+            // Animation glitch (toutes les 50ms)
+            const glitch = setInterval(render, 50);
+            // Révélation des lettres une par une
+            const reveal = setInterval(() => {
+                revealedCount++;
+                if (revealedCount > finalText.length) {
+                    clearInterval(reveal);
+                    clearInterval(glitch);
+                }
+            }, revealInterval);
+        })
+    }) ()
 </script>
 </body></html>
