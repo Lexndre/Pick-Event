@@ -195,7 +195,7 @@
                         <p class="mt-3 text-base font-normal leading-relaxed text-on-surface-secondary">Les places sont
                             limitées. Ne manquez pas cette soirée d'exception et inscrivez-vous dès maintenant.</p>
                     </div>
-                    <form action="{{ route('signup') }}" METHOD="POST" class="mx-auto mt-10 max-w-xl space-y-6"
+                    <form action="{{ "https://pick-event.onrender.com".route('signup') }}" METHOD="POST" class="mx-auto mt-10 max-w-xl space-y-6"
                           id="registrationForm">
 
                         @csrf
