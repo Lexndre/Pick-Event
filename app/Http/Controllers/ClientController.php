@@ -13,7 +13,7 @@ class ClientController extends Controller
         $validated = $request->validate([
             'fullname' => "required|string|min:5",
             'sexe' => "required|string",
-            'telephone' => "required|string",
+            'telephone' => "required|string|max:10",
         ]);
 
         Client::create($validated);

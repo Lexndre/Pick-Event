@@ -47,6 +47,9 @@
         }
     </script>
 </head>
+
+@vite(['resources/js/progressiveDisplay.js', ''])
+
 <body class="bg-background font-display text-on-surface antialiased">
 <div class="relative flex min-h-screen w-full flex-col">
     <div class="flex-grow">
@@ -207,6 +210,7 @@
                                     <input required autocomplete="name"
                                            class="block w-full rounded-lg border-border bg-background py-2.5 px-3.5 text-on-surface shadow-sm ring-1 ring-inset ring-border placeholder:text-on-surface-secondary focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm sm:leading-6"
                                            id="fullname" name="fullname" placeholder="Ex: Jean Dupont" type="text"/>
+                                    <p class="error-message text-red-500 text-sm mt-1" data-error="fullname"></p>
                                 </div>
                             </div>
                             <div>
@@ -219,6 +223,7 @@
                                         <option value="Femme">Femme</option>
                                         <option value="Homme">Homme</option>
                                     </select>
+                                    <p class="error-message text-red-500 text-sm mt-1" data-error="sexe"></p>
                                 </div>
                             </div>
                         </div>
@@ -229,6 +234,7 @@
                                 <input required autocomplete="tel"
                                        class="block w-full rounded-lg border-border bg-background py-2.5 px-3.5 text-on-surface shadow-sm ring-1 ring-inset ring-border placeholder:text-on-surface-secondary focus:ring-2 focus:ring-inset focus:ring-primary sm:text-sm sm:leading-6"
                                        id="telephone" name="telephone" placeholder="01 02 03 04 05" type="tel"/>
+                                <p class="error-message text-red-500 text-sm mt-1" data-error="telephone"></p>
                             </div>
                         </div>
                         <div class="relative flex items-start">
@@ -297,7 +303,7 @@
                 votre reçu numérique en toute securite</p>
             <button
                 class="mt-8 flex w-full cursor-pointer items-center justify-center rounded-full h-12 px-8 bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                id="downloadPdfModal">Telecharger votre recu
+                id="downloadPdfModal">Terminer
             </button>
         </div>
     </div>
@@ -441,7 +447,8 @@
                 method: "POST",
                 body: formData,
                 headers: {
-                    "X-Requested-With": "XMLHttpRequest"
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "application/json",
                 }
             });
 
@@ -450,11 +457,25 @@
                 confirmationModal.classList.remove('hidden');
                 confirmationModal.classList.add('flex');
 
-
                 // Réinitialiser le formulaire
                 //registrationForm.reset();
+
+            }  else if (response.status === 422) {
+                const data = await response.json();
+                const errors = data.errors;
+
+                // Afficher chaque erreur sous son input
+                for (let fieldName in errors) {
+                    const errorElement = document.querySelector(`[data-error="${fieldName}"]`);
+                    if (errorElement) {
+                        errorElement.textContent = errors[fieldName][0];
+                    }
+                }
+
+                return;
+
             } else {
-                console.log("Erreur serveur");
+                console.log("Erreur serveur", response.status);
             }
 
         } catch (error) {
@@ -467,7 +488,7 @@
         confirmationModal.classList.add('hidden');
         confirmationModal.classList.remove('flex');
 
-        downloadPdf()
+        //downloadPdf()
         registrationForm.reset();
     });
     // Hide modal when clicking outside of it
@@ -485,49 +506,5 @@
         link.click()
         downloadPdfModal.removeChild(link)
     }
-
-    (function progressiveDisplay() {
-        const finalText = "BIENTOT DISPONIBLE";
-        const chars = "ABCopqrstuvDEFGHI56789@#&JKLMNOPQRhijklSTUV34éWXYZabcdefgmnwxyz012èàç?!";
-        const duration = 5000; // 5 secondes
-        const revealInterval = duration / finalText.length; // Temps entre 2 lettres révélées
-
-        //const el = document.getElementById("texte");
-        const els = document.querySelectorAll(".texte");
-        Array.from(els).forEach(el => {
-            let revealedCount = 0;
-
-            function randomChar() {
-                return chars[Math.floor(Math.random() * chars.length)];
-            }
-
-            function render() {
-                let result = "";
-
-                for (let i = 0; i < finalText.length; i++) {
-                    if (i < revealedCount) {
-                        result += finalText[i]; // lettre révélée définitivement
-                    } else if (finalText[i] === " ") {
-                        result += " ";
-                    } else {
-                        result += randomChar(); // lettre encore aléatoire
-                    }
-                }
-                el.textContent = result;
-            }
-
-            // Animation glitch (toutes les 50ms)
-            const glitch = setInterval(render, 50);
-
-            // Révélation des lettres une par une
-            const reveal = setInterval(() => {
-                revealedCount++;
-                if (revealedCount > finalText.length) {
-                    clearInterval(reveal);
-                    clearInterval(glitch);
-                }
-            }, revealInterval);
-        })
-    }) ()
 </script>
 </body></html>
